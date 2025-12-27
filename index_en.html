@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>Learn Coding - Start with Arduino C++</title>
+    <meta name="description" content="Learn Arduino C++ and modern programming languages in 2026. Step into the world of robotics, IoT and physical programming.">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-firestore-compat.js"></script>
+    
+    <!-- PWA manifest -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#7c3aed">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    
+    <style>
+        /* Loading Animation */
+        .preloader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s, visibility 0.5s;
+        }
+        
+        .loader {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(124, 58, 237, 0.3);
+            border-top: 4px solid #7c3aed;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .preloader-text {
+            color: #cbd5e1;
+            font-size: 1.1rem;
+            font-weight: 500;
+            letter-spacing: 1px;
+        }
+        
+        .progress-bar {
+            width: 200px;
+            height: 4px;
+            background: rgba(124, 58, 237, 0.2);
+            border-radius: 2px;
+            margin-top: 20px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #7c3aed, #3b82f6);
+            border-radius: 2px;
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body class="dark-theme">
+    <!-- Preloader -->
+    <div class="preloader" id="preloader">
+        <div class="loader"></div>
+        <div class="preloader-text">Learn Coding</div>
+        <div class="progress-bar">
+            <div class="progress" id="loadingProgress"></div>
+        </div>
+    </div>
+
+    <!-- Mobile Overlay -->
+    <div class="menu-overlay" id="menuOverlay"></div>
+
+    <!-- Header -->
+    <header class="main-header">
+        <div class="container">
+            <div class="header-content">
+            
+			
+
+                <!-- Logo -->
+                <div class="logo">
+                    <a href="en.html" class="logo-link">
+                        <img src="images/logo.png" alt="Learn Coding Logo" width="45" height="45">
+                        <span class="logo-text">Learn Coding</span>
+                    </a>
+                </div>
+
+                <!-- Desktop Navigation -->
+                <nav class="desktop-nav">
+                    <ul class="nav-list">
+                        <li><a href="#courses" class="nav-link"><i class="fas fa-graduation-cap"></i> Courses</a></li>
+                        <li><a href="#features" class="nav-link"><i class="fas fa-star"></i> Features</a></li>
+                        <li><a href="#about" class="nav-link"><i class="fas fa-info-circle"></i> About</a></li>
+                        <li><a href="#contact" class="nav-link"><i class="fas fa-envelope"></i> Contact</a></li>
+                    </ul>
+                </nav>
+
+                <!-- Header Actions -->
+                <div class="header-actions">
+                    <!-- Language Switcher -->
+                    <div class="language-switcher" id="languageSwitcher">
+                        <button class="lang-btn current-lang" id="currentLangBtn" aria-label="Language selection">
+                            <img src="images/flags/en.png" alt="English" width="24" height="24">
+                            <span>EN</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                        <div class="lang-dropdown">
+                            <button class="lang-option" data-lang="en">
+                                <img src="images/flags/en.png" alt="English" width="24" height="24">
+                                <span>English</span>
+                            </button>
+                            <button class="lang-option" data-lang="tr">
+                                <img src="images/flags/tr.png" alt="Türkçe" width="24" height="24">
+                                <span>Türkçe</span>
+                            </button>
+                            <button class="lang-option" data-lang="ar">
+                                <img src="images/flags/ar.png" alt="العربية" width="24" height="24">
+                                <span>العربية</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Theme Toggle -->
+                    <button class="theme-toggle" id="themeToggle" aria-label="Change theme">
+                        <i class="fas fa-moon"></i>
+                        <i class="fas fa-sun"></i>
+                        <span class="toggle-slider"></span>
+                    </button>
+
+                    <!-- Auth Buttons -->
+                    <div class="auth-buttons">
+                        <a href="login.html" class="btn btn-outline">
+                            <i class="fas fa-sign-in-alt"></i>
+                            <span>Login</span>
+                        </a>
+                        <a href="register.html" class="btn btn-primary">
+                            <i class="fas fa-user-plus"></i>
+                            <span>Register</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Mobile Navigation -->
+    <nav class="mobile-nav" id="mobileNav">
+        <div class="mobile-nav-header">
+            <div class="logo">
+                <img src="images/logo.png" alt="Learn Coding Logo" width="40" height="40">
+                <span>Learn Coding</span>
+            </div>
+            <button class="close-menu" id="closeMobileMenu" aria-label="Close menu">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <ul class="mobile-nav-list">
+            <li><a href="#courses" class="mobile-nav-link"><i class="fas fa-graduation-cap"></i> Courses</a></li>
+            <li><a href="#features" class="mobile-nav-link"><i class="fas fa-star"></i> Features</a></li>
+            <li><a href="#about" class="mobile-nav-link"><i class="fas fa-info-circle"></i> About</a></li>
+            <li><a href="#contact" class="mobile-nav-link"><i class="fas fa-envelope"></i> Contact</a></li>
+            
+            <!-- Mobile Language Options -->
+            <li class="mobile-lang-section">
+                <h3 class="section-title">🌐 Language Selection</h3>
+                <div class="mobile-lang-options">
+                    <button class="mobile-lang-option active" data-lang="en">
+                        <img src="images/flags/en.png" alt="English">
+                        <span>English</span>
+                    </button>
+                    <button class="mobile-lang-option" data-lang="tr">
+                        <img src="images/flags/tr.png" alt="Türkçe">
+                        <span>Türkçe</span>
+                    </button>
+                    <button class="mobile-lang-option" data-lang="ar">
+                        <img src="images/flags/ar.png" alt="العربية">
+                        <span>العربية</span>
+                    </button>
+                </div>
+            </li>
+            
+            <!-- Mobile Theme Toggle -->
+            <li class="mobile-theme-section">
+                <h3 class="section-title">🎨 Theme</h3>
+                <div class="mobile-theme-toggle">
+                    <button class="theme-option active" data-theme="dark">
+                        <i class="fas fa-moon"></i>
+                        <span>Dark</span>
+                    </button>
+                    <button class="theme-option" data-theme="light">
+                        <i class="fas fa-sun"></i>
+                        <span>Light</span>
+                    </button>
+                </div>
+            </li>
+        </ul>
+        
+        <div class="mobile-nav-footer">
+            <div class="mobile-auth-buttons">
+                <a href="login.html" class="btn btn-outline">
+                    <i class="fas fa-sign-in-alt"></i>
+                    <span>Login</span>
+                </a>
+                <a href="register.html" class="btn btn-primary">
+                    <i class="fas fa-user-plus"></i>
+                    <span>Register</span>
+                </a>
+            </div>
+            <p class="copyright">© 2026 Learn Coding. All rights reserved.</p>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-text">
+                    <span class="hero-badge">
+                        <i class="fas fa-bolt"></i>
+                        2026 Trend Technologies
+                    </span>
+                    <h1 class="hero-title">
+                        Start with <span class="gradient-text">Arduino C++</span>
+                        <span class="typed-text" id="typedText"></span>
+                    </h1>
+                    <p class="hero-description">
+                        Step into the world of robotics, IoT and physical programming. 
+                        Practice with modern projects, learn future technologies.
+                    </p>
+                    <div class="hero-actions">
+                        <a href="register.html" class="btn btn-primary btn-large">
+                            <i class="fas fa-rocket"></i>
+                            Start Free
+                        </a>
+                        <a href="#courses" class="btn btn-outline btn-large">
+                            <i class="fas fa-play-circle"></i>
+                            Browse Courses
+                        </a>
+                    </div>
+                    <div class="hero-stats">
+                        <div class="stat">
+                            <span class="stat-number" data-count="10000">10,000+</span>
+                            <span class="stat-label">Active Students</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-number" data-count="500">500+</span>
+                            <span class="stat-label">Practical Projects</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-number" data-count="50">50+</span>
+                            <span class="stat-label">Expert Instructors</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-number" data-count="24">7/24</span>
+                            <span class="stat-label">Live Support</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="hero-visual">
+                    <div class="hero-image-wrapper">
+                        <img src="images/hero-bg.jpg" alt="Arduino C++ Programming" class="hero-image" loading="lazy">
+                        <div class="floating-card card1">
+                            <i class="fab fa-arduino"></i>
+                            <span>Arduino C++</span>
+                        </div>
+                        <div class="floating-card card2">
+                            <i class="fas fa-robot"></i>
+                            <span>Robotics</span>
+                        </div>
+                        <div class="floating-card card3">
+                            <i class="fas fa-microchip"></i>
+                            <span>IoT</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Courses Section -->
+    <section class="courses-section" id="courses">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-subtitle">Featured Courses</span>
+                <h2 class="section-title">Most In-Demand Skills of 2026</h2>
+                <p class="section-description">
+                    Shape your future with modern technologies. Live lessons from expert instructors.
+                </p>
+            </div>
+
+            <div class="courses-grid">
+                <!-- Course 1 - Featured -->
+                <div class="course-card featured">
+                    <div class="course-badge">🔥 FEATURED</div>
+                    <div class="course-header">
+                        <div class="course-icon">
+                            <img src="images/arduino-icon.png" alt="Arduino C++">
+                        </div>
+                        <div class="course-meta">
+                            <span class="course-level">Beginner - Advanced</span>
+                            <span class="course-duration">60 Hours</span>
+                        </div>
+                    </div>
+                    <div class="course-content">
+                        <h3 class="course-title">Arduino C++ Programming</h3>
+                        <p class="course-description">
+                            Fundamental language for physical programming and robotics. Control LEDs, read sensors, 
+                            control motors and develop IoT projects.
+                        </p>
+                        <div class="course-features">
+                            <div class="feature">
+                                <i class="fas fa-check-circle"></i>
+                                <span>Robotics Programming</span>
+                            </div>
+                            <div class="feature">
+                                <i class="fas fa-check-circle"></i>
+                                <span>IoT Projects</span>
+                            </div>
+                            <div class="feature">
+                                <i class="fas fa-check-circle"></i>
+                                <span>Hardware Control</span>
+                            </div>
+                            <div class="feature">
+                                <i class="fas fa-check-circle"></i>
+                                <span>Sensor Integration</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="course-footer">
+                        <div class="course-price">
+                            <span class="price-free">FREE</span>
+                            <span class="price-old">₺499</span>
+                        </div>
+                        <a href="register.html" class="btn btn-primary btn-block">
+                            <i class="fas fa-play"></i>
+                            Start Now
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Course 2 -->
+                <div class="course-card">
+                    <div class="course-header">
+                        <div class="course-icon">
+                            <img src="images/python-icon.png" alt="Python">
+                        </div>
+                        <div class="course-meta">
+                            <span class="course-level">Beginner - Advanced</span>
+                            <span class="course-duration">80 Hours</span>
+                        </div>
+                    </div>
+                    <div class="course-content">
+                        <h3 class="course-title">Python & AI 2026</h3>
+                        <p class="course-description">
+                            Artificial intelligence, data science and automation. Develop real-world projects 
+                            with modern Python libraries.
+                        </p>
+                        <div class="course-features">
+                            <div class="feature">
+                                <i class="fas fa-check-circle"></i>
+                                <span>AI & Machine Learning</span>
+                            </div>
+                            <div class="feature">
+                                <i class="fas fa-check-circle"></i>
+                                <span>Data Analysis & Visualization</span>
+                            </div>
+                            <div class="feature">
+                                <i class="fas fa-check-circle"></i>
+                                <span>Web Scraping & Automation</span>
+                            </div>
+                            <div class="feature">
+                                <i class="fas fa-check-circle"></i>
+                                <span>API Development</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="course-footer">
+                        <div class="course-price">
+                            <span class="price-current">₺299</span>
+                            <span class="price-old">₺599</span>
+                        </div>
+                        <a href="register.html" class="btn btn-outline btn-block">
+                            <i class="fas fa-eye"></i>
+                            Browse
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Course 3 -->
+                <div class="course-card">
+                    <div class="course-header">
+                        <div class="course-icon">
+                            <img src="images/web-icon.png" alt="Web Development">
+                        </div>
+                        <div class="course-meta">
+                            <span class="course-level">Intermediate - Advanced</span>
+                            <span class="course-duration">100 Hours</span>
+                        </div>
+                    </div>
+                    <div class="course-content">
+                        <h3 class="course-title">Modern Web Development</h3>
+                        <p class="course-description">
+                            Develop full-stack applications with React, Node.js and modern web technologies. 
+                            Responsive and high-performance websites.
+                        </p>
+                        <div class="course-features">
+                            <div class="feature">
+                                <i class="fas fa-check-circle"></i>
+                                <span>React & Next.js</span>
+                            </div>
+                            <div class="feature">
+                                <i class="fas fa-check-circle"></i>
+                                <span>Node.js & Express</span>
+                            </div>
+                            <div class="feature">
+                                <i class="fas fa-check-circle"></i>
+                                <span>MongoDB & PostgreSQL</span>
+                            </div>
+                            <div class="feature">
+                                <i class="fas fa-check-circle"></i>
+                                <span>API Development</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="course-footer">
+                        <div class="course-price">
+                            <span class="price-current">₺399</span>
+                            <span class="price-old">₺799</span>
+                        </div>
+                        <a href="register.html" class="btn btn-outline btn-block">
+                            <i class="fas fa-eye"></i>
+                            Browse
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="courses-cta">
+                <a href="login.html" class="btn btn-secondary">
+                    <i class="fas fa-list"></i>
+                    View All Courses
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features-section" id="features">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-subtitle">Why Choose Us?</span>
+                <h2 class="section-title">Unique Learning Experience</h2>
+                <p class="section-description">
+                    Learn coding the fastest way with modern learning methodologies.
+                </p>
+            </div>
+
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-project-diagram"></i>
+                    </div>
+                    <h3 class="feature-title">Project-Based Learning</h3>
+                    <p class="feature-description">
+                        Develop real Arduino projects in every lesson. 
+                        Combine theory with practice for permanent learning.
+                    </p>
+                    <div class="feature-stats">
+                        <span><i class="fas fa-check"></i> 50+ Projects</span>
+                        <span><i class="fas fa-check"></i> Real Scenarios</span>
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-chalkboard-teacher"></i>
+                    </div>
+                    <h3 class="feature-title">Expert Instructors</h3>
+                    <p class="feature-description">
+                        Live lessons from industry professionals. 
+                        Close your gaps with Q&A and mentorship support.
+                    </p>
+                    <div class="feature-stats">
+                        <span><i class="fas fa-check"></i> 10+ Experts</span>
+                        <span><i class="fas fa-check"></i> 24/7 Support</span>
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-mobile-alt"></i>
+                    </div>
+                    <h3 class="feature-title">Access From Any Device</h3>
+                    <p class="feature-description">
+                        Learn seamlessly from phone, tablet or computer. 
+                        Continue lessons without internet with offline mode.
+                    </p>
+                    <div class="feature-stats">
+                        <span><i class="fas fa-check"></i> Responsive</span>
+                        <span><i class="fas fa-check"></i> Offline Mode</span>
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-certificate"></i>
+                    </div>
+                    <h3 class="feature-title">Certified Training</h3>
+                    <p class="feature-description">
+                        Earn internationally valid certificates. 
+                        Add value to your career and seize job opportunities.
+                    </p>
+                    <div class="feature-stats">
+                        <span><i class="fas fa-check"></i> ISO Certified</span>
+                        <span><i class="fas fa-check"></i> Add to CV</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="about-section" id="about">
+        <div class="container">
+            <div class="about-content">
+                <div class="about-text">
+                    <span class="section-subtitle">About Us</span>
+                    <h2 class="section-title">Code <span class="gradient-text">Your Future</span></h2>
+                    <p class="about-description">
+                        Coding skills have become essential in every field in 2026. 
+                        Program the physical world with Arduino C++, develop IoT and robotics projects.
+                    </p>
+                    
+                    <div class="about-stats">
+                        <div class="stat-item">
+                            <span class="stat-number">98%</span>
+                            <span class="stat-label">Satisfaction Rate</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number">5000+</span>
+                            <span class="stat-label">Completed Projects</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number">24/7</span>
+                            <span class="stat-label">Technical Support</span>
+                        </div>
+                    </div>
+
+                    <div class="about-features">
+                        <div class="feature">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Curriculum constantly updated with current content</span>
+                        </div>
+                        <div class="feature">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Projects based on real-world scenarios</span>
+                        </div>
+                        <div class="feature">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Flexible learning plan - Progress at your own pace</span>
+                        </div>
+                    </div>
+
+                    <a href="register.html" class="btn btn-primary">
+                        <i class="fas fa-user-plus"></i>
+                        Join Now
+                    </a>
+                </div>
+
+                <div class="about-visual">
+                    <div class="image-wrapper">
+                        <img src="images/about-image.jpg" alt="Learn Coding" class="about-image" loading="lazy">
+                        <div class="floating-badge badge1">
+                            <i class="fas fa-code"></i>
+                            <span>Coding</span>
+                        </div>
+                        <div class="floating-badge badge2">
+                            <i class="fas fa-robot"></i>
+                            <span>Robotics</span>
+                        </div>
+                        <div class="floating-badge badge3">
+                            <i class="fas fa-cloud"></i>
+                            <span>IoT</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta-section">
+        <div class="container">
+            <div class="cta-content">
+                <h2 class="cta-title">Ready to Learn Coding?</h2>
+                <p class="cta-description">
+                    Register for free now and start learning Arduino C++. 
+                    Complete your first project within 1 hour!
+                </p>
+                <div class="cta-actions">
+                    <a href="register.html" class="btn btn-primary btn-large">
+                        <i class="fas fa-rocket"></i>
+                        Register Free
+                    </a>
+                    <a href="#courses" class="btn btn-outline btn-large">
+                        <i class="fas fa-play-circle"></i>
+                        Watch Demo Lesson
+                    </a>
+                </div>
+                <div class="cta-stats">
+                    <div class="stat">
+                        <i class="fas fa-users"></i>
+                        <span>10,000+ Students</span>
+                    </div>
+                    <div class="stat">
+                        <i class="fas fa-star"></i>
+                        <span>4.9/5 Rating</span>
+                    </div>
+                    <div class="stat">
+                        <i class="fas fa-clock"></i>
+                        <span>24/7 Access</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="main-footer" id="contact">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <div class="footer-logo">
+                        <img src="images/logo.png" alt="Learn Coding Logo" width="50" height="50">
+                        <span class="logo-text">Learn Coding</span>
+                    </div>
+                    <p class="footer-description">
+                        Learn future technologies today. 
+                        Direct your career with Arduino C++ and modern programming languages.
+                    </p>
+                    <div class="social-links">
+                        <a href="#" class="social-link" aria-label="Twitter">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="#" class="social-link" aria-label="Facebook">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="#" class="social-link" aria-label="Instagram">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="#" class="social-link" aria-label="YouTube">
+                            <i class="fab fa-youtube"></i>
+                        </a>
+                        <a href="#" class="social-link" aria-label="GitHub">
+                            <i class="fab fa-github"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="footer-section">
+                    <h3 class="footer-title">Quick Links</h3>
+                    <ul class="footer-links">
+                        <li><a href="en.html">Home</a></li>
+                        <li><a href="#courses">Courses</a></li>
+                        <li><a href="#features">Features</a></li>
+                        <li><a href="#about">About Us</a></li>
+                        <li><a href="login.html">Login</a></li>
+                        <li><a href="register.html">Register</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-section">
+                    <h3 class="footer-title">Courses</h3>
+                    <ul class="footer-links">
+                        <li><a href="#arduino">Arduino C++</a></li>
+                        <li><a href="#python">Python & AI</a></li>
+                        <li><a href="#web">Web Development</a></li>
+                        <li><a href="#mobile">Mobile Development</a></li>
+                        <li><a href="#data">Data Science</a></li>
+                        <li><a href="#cyber">Cybersecurity</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-section">
+                    <h3 class="footer-title">Contact</h3>
+                    <div class="contact-info">
+                        <div class="contact-item">
+                            <i class="fas fa-envelope"></i>
+                            <span>info@kodlamaogren.com</span>
+                        </div>
+                        <div class="contact-item">
+                            <i class="fas fa-phone"></i>
+                            <span>+90 (212) 123 45 67</span>
+                        </div>
+                        <div class="contact-item">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>Istanbul, Turkey</span>
+                        </div>
+                    </div>
+                    <div class="newsletter">
+                        <h4>Subscribe to Our Newsletter</h4>
+                        <form class="newsletter-form">
+                            <input type="email" placeholder="Your email address" required>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <div class="footer-bottom-content">
+                    <p class="copyright">
+                        © 2026 Learn Coding. All rights reserved.
+                    </p>
+                    <div class="footer-bottom-links">
+                        <a href="#privacy">Privacy Policy</a>
+                        <a href="#terms">Terms of Use</a>
+                        <a href="#cookies">Cookie Policy</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Back to Top Button -->
+    <button class="back-to-top" id="backToTop" aria-label="Go to top">
+        <i class="fas fa-chevron-up"></i>
+    </button>
+
+    <!-- Scripts -->
+    <script src="js/firebase-config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/theme.js"></script>
+    <script src="js/language.js"></script>
+    <script src="js/mobile-menu.js"></script>
+    
+    <script>
+        // Preloader
+        window.addEventListener('load', function() {
+            const preloader = document.getElementById('preloader');
+            const progress = document.getElementById('loadingProgress');
+            
+            // Simulate loading progress
+            let width = 0;
+            const interval = setInterval(() => {
+                width += 10;
+                progress.style.width = width + '%';
+                
+                if (width >= 100) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        preloader.style.opacity = '0';
+                        preloader.style.visibility = 'hidden';
+                    }, 500);
+                }
+            }, 50);
+        });
+
+        // Typed Text Animation
+        document.addEventListener('DOMContentLoaded', function() {
+            const typedText = document.getElementById('typedText');
+            const texts = [
+                "Start Programming",
+                "Develop Robotic Projects",
+                "Explore IoT World",
+                "Build Your Future"
+            ];
+            
+            let currentIndex = 0;
+            let charIndex = 0;
+            let isDeleting = false;
+            let isEnd = false;
+            
+            function type() {
+                const currentText = texts[currentIndex];
+                
+                if (isDeleting) {
+                    typedText.textContent = currentText.substring(0, charIndex - 1);
+                    charIndex--;
+                } else {
+                    typedText.textContent = currentText.substring(0, charIndex + 1);
+                    charIndex++;
+                }
+                
+                if (!isDeleting && charIndex === currentText.length) {
+                    isEnd = true;
+                    setTimeout(() => {
+                        isDeleting = true;
+                    }, 2000);
+                } else if (isDeleting && charIndex === 0) {
+                    isDeleting = false;
+                    currentIndex = (currentIndex + 1) % texts.length;
+                }
+                
+                const speed = isDeleting ? 50 : 100;
+                setTimeout(type, isEnd ? 1000 : speed);
+            }
+            
+            setTimeout(type, 1000);
+            
+            // Animate stats counter
+            const statNumbers = document.querySelectorAll('.stat-number[data-count]');
+            statNumbers.forEach(stat => {
+                const target = parseInt(stat.getAttribute('data-count'));
+                const suffix = stat.textContent.includes('+') ? '+' : '';
+                const duration = 2000;
+                const step = target / (duration / 16);
+                let current = 0;
+                
+                const timer = setInterval(() => {
+                    current += step;
+                    if (current >= target) {
+                        stat.textContent = target.toLocaleString() + suffix;
+                        clearInterval(timer);
+                    } else {
+                        stat.textContent = Math.floor(current).toLocaleString() + suffix;
+                    }
+                }, 16);
+            });
+            
+            // Back to Top Button
+            const backToTopBtn = document.getElementById('backToTop');
+            window.addEventListener('scroll', function() {
+                if (window.pageYOffset > 300) {
+                    backToTopBtn.classList.add('visible');
+                } else {
+                    backToTopBtn.classList.remove('visible');
+                }
+            });
+            
+            backToTopBtn.addEventListener('click', function() {
+                window.scrollTo({
+                    top: 0,
+                    behavior: 'smooth'
+                });
+            });
+        });
+    </script>
+</body>
+</html>

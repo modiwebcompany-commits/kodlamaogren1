@@ -1,0 +1,5 @@
+ödev sistemi 
+oyun sistemi 
+ödül sistemi 
+hesap olsunsistemi ve her hesap girdiği derslere seviye oarak arttırsın 
+dersler belli bir seviyeye ulaşınca açılabilir olsun 

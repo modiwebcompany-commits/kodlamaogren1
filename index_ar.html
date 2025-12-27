@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>تعلم البرمجة - ابدأ بـ Arduino C++</title>
+    <meta name="description" content="تعلم Arduino C++ ولغات البرمجة الحديثة في 2026. ادخل عالم الروبوتات وإنترنت الأشياء والبرمجة المادية.">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-firestore-compat.js"></script>
+    
+    <!-- PWA manifest -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#7c3aed">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    
+    <style>
+        /* Loading Animation */
+        .preloader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s, visibility 0.5s;
+        }
+        
+        .loader {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(124, 58, 237, 0.3);
+            border-top: 4px solid #7c3aed;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .preloader-text {
+            color: #cbd5e1;
+            font-size: 1.1rem;
+            font-weight: 500;
+            letter-spacing: 1px;
+        }
+        
+        .progress-bar {
+            width: 200px;
+            height: 4px;
+            background: rgba(124, 58, 237, 0.2);
+            border-radius: 2px;
+            margin-top: 20px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #7c3aed, #3b82f6);
+            border-radius: 2px;
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body class="dark-theme">
+    <!-- Preloader -->
+    <div class="preloader" id="preloader">
+        <div class="loader"></div>
+        <div class="preloader-text">تعلم البرمجة</div>
+        <div class="progress-bar">
+            <div class="progress" id="loadingProgress"></div>
+        </div>
+    </div>
+
+    <!-- Mobile Overlay -->
+    <div class="menu-overlay" id="menuOverlay"></div>
+
+    <!-- Header -->
+    <header class="main-header">
+        <div class="container">
+            <div class="header-content">
+               
+
+                <!-- Logo -->
+                <div class="logo">
+                    <a href="ar.html" class="logo-link">
+                        <img src="images/logo.png" alt="شعار تعلم البرمجة" width="45" height="45">
+                        <span class="logo-text">تعلم البرمجة</span>
+                    </a>
+                </div>
+
+                <!-- Desktop Navigation -->
+                <nav class="desktop-nav">
+                    <ul class="nav-list">
+                        <li><a href="#courses" class="nav-link"><i class="fas fa-graduation-cap"></i> الدورات</a></li>
+                        <li><a href="#features" class="nav-link"><i class="fas fa-star"></i> المميزات</a></li>
+                        <li><a href="#about" class="nav-link"><i class="fas fa-info-circle"></i> حولنا</a></li>
+                        <li><a href="#contact" class="nav-link"><i class="fas fa-envelope"></i> اتصل بنا</a></li>
+                    </ul>
+                </nav>
+
+                <!-- Header Actions -->
+                <div class="header-actions">
+                    <!-- Language Switcher -->
+                    <div class="language-switcher" id="languageSwitcher">
+                        <button class="lang-btn current-lang" id="currentLangBtn" aria-label="اختيار اللغة">
+                            <img src="images/flags/ar.png" alt="العربية" width="24" height="24">
+                            <span>العربية</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                        <div class="lang-dropdown">
+                            <button class="lang-option" data-lang="ar">
+                                <img src="images/flags/ar.png" alt="العربية" width="24" height="24">
+                                <span>العربية</span>
+                            </button>
+                            <button class="lang-option" data-lang="en">
+                                <img src="images/flags/en.png" alt="English" width="24" height="24">
+                                <span>English</span>
+                            </button>
+                            <button class="lang-option" data-lang="tr">
+                                <img src="images/flags/tr.png" alt="Türkçe" width="24" height="24">
+                                <span>Türkçe</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Theme Toggle -->
+                    <button class="theme-toggle" id="themeToggle" aria-label="تغيير السمة">
+                        <i class="fas fa-moon"></i>
+                        <i class="fas fa-sun"></i>
+                        <span class="toggle-slider"></span>
+                    </button>
+
+                    <!-- Auth Buttons -->
+                    <div class="auth-buttons">
+                        <a href="login.html" class="btn btn-outline">
+                            <i class="fas fa-sign-in-alt"></i>
+                            <span>تسجيل الدخول</span>
+                        </a>
+                        <a href="register.html" class="btn btn-primary">
+                            <i class="fas fa-user-plus"></i>
+                            <span>إنشاء حساب</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Mobile Navigation -->
+    <nav class="mobile-nav" id="mobileNav">
+        <div class="mobile-nav-header">
+            <div class="logo">
+                <img src="images/logo.png" alt="شعار تعلم البرمجة" width="40" height="40">
+                <span>تعلم البرمجة</span>
+            </div>
+            <button class="close-menu" id="closeMobileMenu" aria-label="إغلاق القائمة">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <ul class="mobile-nav-list">
+            <li><a href="#courses" class="mobile-nav-link"><i class="fas fa-graduation-cap"></i> الدورات</a></li>
+            <li><a href="#features" class="mobile-nav-link"><i class="fas fa-star"></i> المميزات</a></li>
+            <li><a href="#about" class="mobile-nav-link"><i class="fas fa-info-circle"></i> حولنا</a></li>
+            <li><a href="#contact" class="mobile-nav-link"><i class="fas fa-envelope"></i> اتصل بنا</a></li>
+            
+            <!-- Mobile Language Options -->
+            <li class="mobile-lang-section">
+                <h3 class="section-title">🌐 اختيار اللغة</h3>
+                <div class="mobile-lang-options">
+                    <button class="mobile-lang-option active" data-lang="ar">
+                        <img src="images/flags/ar.png" alt="العربية">
+                        <span>العربية</span>
+                    </button>
+                    <button class="mobile-lang-option" data-lang="en">
+                        <img src="images/flags/en.png" alt="English">
+                        <span>English</span>
+                    </button>
+                    <button class="mobile-lang-option" data-lang="tr">
+                        <img src="images/flags/tr.png" alt="Türkçe">
+                        <span>Türkçe</span>
+                    </button>
+                </div>
+            </li>
+            
+            <!-- Mobile Theme Toggle -->
+            <li class="mobile-theme-section">
+                <h3 class="section-title">🎨 السمة</h3>
+                <div class="mobile-theme-toggle">
+                    <button class="theme-option active" data-theme="dark">
+                        <i class="fas fa-moon"></i>
+                        <span>داكن</span>
+                    </button>
+                    <button class="theme-option" data-theme="light">
+                        <i class="fas fa-sun"></i>
+                        <span>فاتح</span>
+                    </button>
+                </div>
+            </li>
+        </ul>
+        
+        <div class="mobile-nav-footer">
+            <div class="mobile-auth-buttons">
+                <a href="login.html" class="btn btn-outline">
+                    <i class="fas fa-sign-in-alt"></i>
+                    <span>تسجيل الدخول</span>
+                </a>
+                <a href="register.html" class="btn btn-primary">
+                    <i class="fas fa-user-plus"></i>
+                    <span>إنشاء حساب</span>
+                </a>
+            </div>
+            <p class="copyright">© 2026 تعلم البرمجة. جميع الحقوق محفوظة.</p>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-text">
+                    <span class="hero-badge">
+                        <i class="fas fa-bolt"></i>
+                        تقنيات 2026 الرائدة
+                    </span>
+                    <h1 class="hero-title">
+                        <span class="gradient-text">Arduino C++</span> مع
+                        <span class="typed-text" id="typedText"></span>
+                    </h1>
+                    <p class="hero-description">
+                        ادخل عالم الروبوتات وإنترنت الأشياء والبرمجة المادية. 
+                        تدرب على مشاريع حديثة، وتعلم تقنيات المستقبل.
+                    </p>
+                    <div class="hero-actions">
+                        <a href="register.html" class="btn btn-primary btn-large">
+                            <i class="fas fa-rocket"></i>
+                            ابدأ مجاناً
+                        </a>
+                        <a href="#courses" class="btn btn-outline btn-large">
+                            <i class="fas fa-play-circle"></i>
+                            استعرض الدورات
+                        </a>
+                    </div>
+                    <div class="hero-stats">
+                        <div class="stat">
+                            <span class="stat-number" data-count="10000">10,000+</span>
+                            <span class="stat-label">طالب نشط</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-number" data-count="500">500+</span>
+                            <span class="stat-label">مشروع عملي</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-number" data-count="50">50+</span>
+                            <span class="stat-label">مدرب خبير</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-number" data-count="24">7/24</span>
+                            <span class="stat-label">دعم مباشر</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="hero-visual">
+                    <div class="hero-image-wrapper">
+                        <img src="images/hero-bg.jpg" alt="برمجة Arduino C++" class="hero-image" loading="lazy">
+                        <div class="floating-card card1">
+                            <i class="fab fa-arduino"></i>
+                            <span>Arduino C++</span>
+                        </div>
+                        <div class="floating-card card2">
+                            <i class="fas fa-robot"></i>
+                            <span>روبوتات</span>
+                        </div>
+                        <div class="floating-card card3">
+                            <i class="fas fa-microchip"></i>
+                            <span>إنترنت الأشياء</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Courses Section -->
+    <section class="courses-section" id="courses">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-subtitle">الدورات المميزة</span>
+                <h2 class="section-title">المهارات الأكثر طلباً في 2026</h2>
+                <p class="section-description">
+                    صمم مستقبلك مع التقنيات الحديثة. دروس مباشرة من مدربين خبراء.
+                </p>
+            </div>
+
+            <div class="courses-grid">
+                <!-- Course 1 - Featured -->
+                <div class="course-card featured">
+                    <div class="course-badge">🔥 مميز</div>
+                    <div class="course-header">
+                        <div class="course-icon">
+                            <img src="images/arduino-icon.png" alt="Arduino C++">
+                        </div>
+                        <div class="course-meta">
+                            <span class="course-level">مبتدئ - متقدم</span>
+                            <span class="course-duration">60 ساعة</span>
+                        </div>
+                    </div>
+                    <div class="course-content">
+                        <h3 class="course-title">برمجة Arduino C++</h3>
+                        <p class="course-description">
+                            اللغة الأساسية للبرمجة المادية والروبوتات. تحكم في الـ LED، وقراءة المستشعرات، 
+                            وتحكم بالمحركات، وطور مشاريع إنترنت الأشياء.
+                        </p>
+                        <div class="course-features">
+                            <div class="feature">
+                                <i class="fas fa-check-circle"></i>
+                                <span>برمجة الروبوتات</span>
+                            </div>
+                            <div class="feature">
+                                <i class="fas fa-check-circle"></i>
+                                <span>مشاريع إنترنت الأشياء</span>
+                            </div>
+                            <div class="feature">
+                                <i class="fas fa-check-circle"></i>
+                                <span>التحكم بالعتاد</span>
+                            </div>
+                            <div class="feature">
+                                <i class="fas fa-check-circle"></i>
+                                <span>دمج المستشعرات</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="course-footer">
+                        <div class="course-price">
+                            <span class="price-free">مجاناً</span>
+                            <span class="price-old">₺499</span>
+                        </div>
+                        <a href="register.html" class="btn btn-primary btn-block">
+                            <i class="fas fa-play"></i>
+                            ابدأ الآن
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Course 2 -->
+                <div class="course-card">
+                    <div class="course-header">
+                        <div class="course-icon">
+                            <img src="images/python-icon.png" alt="Python">
+                        </div>
+                        <div class="course-meta">
+                            <span class="course-level">مبتدئ - متقدم</span>
+                            <span class="course-duration">80 ساعة</span>
+                        </div>
+                    </div>
+                    <div class="course-content">
+                        <h3 class="course-title">Python والذكاء الاصطناعي 2026</h3>
+                        <p class="course-description">
+                            الذكاء الاصطناعي، علم البيانات والأتمتة. طور مشاريع واقعية مع 
+                            مكتبات Python الحديثة.
+                        </p>
+                        <div class="course-features">
+                            <div class="feature">
+                                <i class="fas fa-check-circle"></i>
+                                <span>الذكاء الاصطناعي وتعلم الآلة</span>
+                            </div>
+                            <div class="feature">
+                                <i class="fas fa-check-circle"></i>
+                                <span>تحليل وتصور البيانات</span>
+                            </div>
+                            <div class="feature">
+                                <i class="fas fa-check-circle"></i>
+                                <span>جمع البيانات والأتمتة</span>
+                            </div>
+                            <div class="feature">
+                                <i class="fas fa-check-circle"></i>
+                                <span>تطوير API</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="course-footer">
+                        <div class="course-price">
+                            <span class="price-current">₺299</span>
+                            <span class="price-old">₺599</span>
+                        </div>
+                        <a href="register.html" class="btn btn-outline btn-block">
+                            <i class="fas fa-eye"></i>
+                            استعرض
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Course 3 -->
+                <div class="course-card">
+                    <div class="course-header">
+                        <div class="course-icon">
+                            <img src="images/web-icon.png" alt="تطوير الويب">
+                        </div>
+                        <div class="course-meta">
+                            <span class="course-level">متوسط - متقدم</span>
+                            <span class="course-duration">100 ساعة</span>
+                        </div>
+                    </div>
+                    <div class="course-content">
+                        <h3 class="course-title">تطوير الويب الحديث</h3>
+                        <p class="course-description">
+                            طور تطبيقات كاملة مع React، Node.js وتقنيات الويب الحديثة. 
+                            مواقع متجاوبة وعالية الأداء.
+                        </p>
+                        <div class="course-features">
+                            <div class="feature">
+                                <i class="fas fa-check-circle"></i>
+                                <span>React & Next.js</span>
+                            </div>
+                            <div class="feature">
+                                <i class="fas fa-check-circle"></i>
+                                <span>Node.js & Express</span>
+                            </div>
+                            <div class="feature">
+                                <i class="fas fa-check-circle"></i>
+                                <span>MongoDB & PostgreSQL</span>
+                            </div>
+                            <div class="feature">
+                                <i class="fas fa-check-circle"></i>
+                                <span>تطوير API</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="course-footer">
+                        <div class="course-price">
+                            <span class="price-current">₺399</span>
+                            <span class="price-old">₺799</span>
+                        </div>
+                        <a href="register.html" class="btn btn-outline btn-block">
+                            <i class="fas fa-eye"></i>
+                            استعرض
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="courses-cta">
+                <a href="login.html" class="btn btn-secondary">
+                    <i class="fas fa-list"></i>
+                    عرض جميع الدورات
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features-section" id="features">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-subtitle">لماذا نحن؟</span>
+                <h2 class="section-title">تجربة تعلم فريدة</h2>
+                <p class="section-description">
+                    تعلم البرمجة بأسرع طريقة مع منهجيات التعلم الحديثة.
+                </p>
+            </div>
+
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-project-diagram"></i>
+                    </div>
+                    <h3 class="feature-title">التعلم القائم على المشاريع</h3>
+                    <p class="feature-description">
+                        طور مشاريع Arduino حقيقية في كل درس. 
+                        اجمع بين النظرية والتطبيق لتحقيق تعلم دائم.
+                    </p>
+                    <div class="feature-stats">
+                        <span><i class="fas fa-check"></i> 50+ مشروع</span>
+                        <span><i class="fas fa-check"></i> سيناريوهات حقيقية</span>
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-chalkboard-teacher"></i>
+                    </div>
+                    <h3 class="feature-title">مدربون خبراء</h3>
+                    <p class="feature-description">
+                        دروس مباشرة من محترفين في المجال. 
+                        سد فجواتك مع دعم الأسئلة والإرشاد.
+                    </p>
+                    <div class="feature-stats">
+                        <span><i class="fas fa-check"></i> 10+ خبير</span>
+                        <span><i class="fas fa-check"></i> دعم 24/7</span>
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-mobile-alt"></i>
+                    </div>
+                    <h3 class="feature-title">الوصول من أي جهاز</h3>
+                    <p class="feature-description">
+                        تعلم بلا انقطاع من الهاتف، اللوحة أو الكمبيوتر. 
+                        استمر في الدروس بدون انترنت مع وضع عدم الاتصال.
+                    </p>
+                    <div class="feature-stats">
+                        <span><i class="fas fa-check"></i> متجاوب</span>
+                        <span><i class="fas fa-check"></i> وضع عدم الاتصال</span>
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-certificate"></i>
+                    </div>
+                    <h3 class="feature-title">تدريب معتمد</h3>
+                    <p class="feature-description">
+                        احصل على شهادات ذات صحة دولية. 
+                        أضف قيمة لمسيرتك المهنية واغتنم فرص العمل.
+                    </p>
+                    <div class="feature-stats">
+                        <span><i class="fas fa-check"></i> معتمد ISO</span>
+                        <span><i class="fas fa-check"></i> يضاف للسيرة الذاتية</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="about-section" id="about">
+        <div class="container">
+            <div class="about-content">
+                <div class="about-text">
+                    <span class="section-subtitle">حولنا</span>
+                    <h2 class="section-title">أكتب <span class="gradient-text">مستقبلك</span></h2>
+                    <p class="about-description">
+                        أصبحت مهارات البرمجة ضرورية في كل مجال في 2026. 
+                        ابرمج العالم المادي مع Arduino C++، وطور مشاريع إنترنت الأشياء والروبوتات.
+                    </p>
+                    
+                    <div class="about-stats">
+                        <div class="stat-item">
+                            <span class="stat-number">98%</span>
+                            <span class="stat-label">معدل الرضا</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number">5000+</span>
+                            <span class="stat-label">مشروع مكتمل</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number">24/7</span>
+                            <span class="stat-label">دعم فني</span>
+                        </div>
+                    </div>
+
+                    <div class="about-features">
+                        <div class="feature">
+                            <i class="fas fa-check-circle"></i>
+                            <span>مناهج محدثة باستمرار بمحتوى حديث</span>
+                        </div>
+                        <div class="feature">
+                            <i class="fas fa-check-circle"></i>
+                            <span>مشاريع مبنية على سيناريوهات واقعية</span>
+                        </div>
+                        <div class="feature">
+                            <i class="fas fa-check-circle"></i>
+                            <span>خطة تعلم مرنة - تقدم بسرعتك الخاصة</span>
+                        </div>
+                    </div>
+
+                    <a href="register.html" class="btn btn-primary">
+                        <i class="fas fa-user-plus"></i>
+                        انضم الآن
+                    </a>
+                </div>
+
+                <div class="about-visual">
+                    <div class="image-wrapper">
+                        <img src="images/about-image.jpg" alt="تعلم البرمجة" class="about-image" loading="lazy">
+                        <div class="floating-badge badge1">
+                            <i class="fas fa-code"></i>
+                            <span>البرمجة</span>
+                        </div>
+                        <div class="floating-badge badge2">
+                            <i class="fas fa-robot"></i>
+                            <span>الروبوتات</span>
+                        </div>
+                        <div class="floating-badge badge3">
+                            <i class="fas fa-cloud"></i>
+                            <span>إنترنت الأشياء</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta-section">
+        <div class="container">
+            <div class="cta-content">
+                <h2 class="cta-title">هل أنت مستعد لتعلم البرمجة؟</h2>
+                <p class="cta-description">
+                    سجل مجاناً الآن وابدأ تعلم Arduino C++. 
+                    أكمل مشروعك الأول خلال ساعة!
+                </p>
+                <div class="cta-actions">
+                    <a href="register.html" class="btn btn-primary btn-large">
+                        <i class="fas fa-rocket"></i>
+                        سجل مجاناً
+                    </a>
+                    <a href="#courses" class="btn btn-outline btn-large">
+                        <i class="fas fa-play-circle"></i>
+                        شاهد درس تجريبي
+                    </a>
+                </div>
+                <div class="cta-stats">
+                    <div class="stat">
+                        <i class="fas fa-users"></i>
+                        <span>10.000+ طالب</span>
+                    </div>
+                    <div class="stat">
+                        <i class="fas fa-star"></i>
+                        <span>4.9/5 تقييم</span>
+                    </div>
+                    <div class="stat">
+                        <i class="fas fa-clock"></i>
+                        <span>وصول 24/7</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="main-footer" id="contact">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <div class="footer-logo">
+                        <img src="images/logo.png" alt="شعار تعلم البرمجة" width="50" height="50">
+                        <span class="logo-text">تعلم البرمجة</span>
+                    </div>
+                    <p class="footer-description">
+                        تعلم تقنيات المستقبل اليوم. 
+                        وجه مسيرتك المهنية مع Arduino C++ ولغات البرمجة الحديثة.
+                    </p>
+                    <div class="social-links">
+                        <a href="#" class="social-link" aria-label="تويتر">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="#" class="social-link" aria-label="فيسبوك">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="#" class="social-link" aria-label="انستجرام">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="#" class="social-link" aria-label="يوتيوب">
+                            <i class="fab fa-youtube"></i>
+                        </a>
+                        <a href="#" class="social-link" aria-label="جيت هاب">
+                            <i class="fab fa-github"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="footer-section">
+                    <h3 class="footer-title">روابط سريعة</h3>
+                    <ul class="footer-links">
+                        <li><a href="ar.html">الرئيسية</a></li>
+                        <li><a href="#courses">الدورات</a></li>
+                        <li><a href="#features">المميزات</a></li>
+                        <li><a href="#about">حولنا</a></li>
+                        <li><a href="login.html">تسجيل الدخول</a></li>
+                        <li><a href="register.html">إنشاء حساب</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-section">
+                    <h3 class="footer-title">الدورات</h3>
+                    <ul class="footer-links">
+                        <li><a href="#arduino">Arduino C++</a></li>
+                        <li><a href="#python">Python والذكاء الاصطناعي</a></li>
+                        <li><a href="#web">تطوير الويب</a></li>
+                        <li><a href="#mobile">تطوير الجوال</a></li>
+                        <li><a href="#data">علم البيانات</a></li>
+                        <li><a href="#cyber">الأمن السيبراني</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-section">
+                    <h3 class="footer-title">اتصل بنا</h3>
+                    <div class="contact-info">
+                        <div class="contact-item">
+                            <i class="fas fa-envelope"></i>
+                            <span>info@kodlamaogren.com</span>
+                        </div>
+                        <div class="contact-item">
+                            <i class="fas fa-phone"></i>
+                            <span>+90 (212) 123 45 67</span>
+                        </div>
+                        <div class="contact-item">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>إسطنبول، تركيا</span>
+                        </div>
+                    </div>
+                    <div class="newsletter">
+                        <h4>اشترك في نشرتنا</h4>
+                        <form class="newsletter-form">
+                            <input type="email" placeholder="عنوان بريدك الإلكتروني" required>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <div class="footer-bottom-content">
+                    <p class="copyright">
+                        © 2026 تعلم البرمجة. جميع الحقوق محفوظة.
+                    </p>
+                    <div class="footer-bottom-links">
+                        <a href="#privacy">سياسة الخصوصية</a>
+                        <a href="#terms">شروط الاستخدام</a>
+                        <a href="#cookies">سياسة ملفات تعريف الارتباط</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Back to Top Button -->
+    <button class="back-to-top" id="backToTop" aria-label="انتقل للأعلى">
+        <i class="fas fa-chevron-up"></i>
+    </button>
+
+    <!-- Scripts -->
+    <script src="js/firebase-config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/theme.js"></script>
+    <script src="js/language.js"></script>
+    <script src="js/mobile-menu.js"></script>
+    
+    <script>
+        // Preloader
+        window.addEventListener('load', function() {
+            const preloader = document.getElementById('preloader');
+            const progress = document.getElementById('loadingProgress');
+            
+            // Simulate loading progress
+            let width = 0;
+            const interval = setInterval(() => {
+                width += 10;
+                progress.style.width = width + '%';
+                
+                if (width >= 100) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        preloader.style.opacity = '0';
+                        preloader.style.visibility = 'hidden';
+                    }, 500);
+                }
+            }, 50);
+        });
+
+        // Typed Text Animation - Arabic
+        document.addEventListener('DOMContentLoaded', function() {
+            const typedText = document.getElementById('typedText');
+            const texts = [
+                "ابدأ البرمجة",
+                "طور مشاريع روبوتية",
+                "استكشف عالم إنترنت الأشياء",
+                "ابنِ مستقبلك"
+            ];
+            
+            let currentIndex = 0;
+            let charIndex = 0;
+            let isDeleting = false;
+            let isEnd = false;
+            
+            function type() {
+                const currentText = texts[currentIndex];
+                
+                if (isDeleting) {
+                    typedText.textContent = currentText.substring(0, charIndex - 1);
+                    charIndex--;
+                } else {
+                    typedText.textContent = currentText.substring(0, charIndex + 1);
+                    charIndex++;
+                }
+                
+                if (!isDeleting && charIndex === currentText.length) {
+                    isEnd = true;
+                    setTimeout(() => {
+                        isDeleting = true;
+                    }, 2000);
+                } else if (isDeleting && charIndex === 0) {
+                    isDeleting = false;
+                    currentIndex = (currentIndex + 1) % texts.length;
+                }
+                
+                const speed = isDeleting ? 50 : 100;
+                setTimeout(type, isEnd ? 1000 : speed);
+            }
+            
+            setTimeout(type, 1000);
+            
+            // Animate stats counter
+            const statNumbers = document.querySelectorAll('.stat-number[data-count]');
+            statNumbers.forEach(stat => {
+                const target = parseInt(stat.getAttribute('data-count'));
+                const suffix = stat.textContent.includes('+') ? '+' : '';
+                const duration = 2000;
+                const step = target / (duration / 16);
+                let current = 0;
+                
+                const timer = setInterval(() => {
+                    current += step;
+                    if (current >= target) {
+                        stat.textContent = target.toLocaleString() + suffix;
+                        clearInterval(timer);
+                    } else {
+                        stat.textContent = Math.floor(current).toLocaleString() + suffix;
+                    }
+                }, 16);
+            });
+            
+            // Back to Top Button
+            const backToTopBtn = document.getElementById('backToTop');
+            window.addEventListener('scroll', function() {
+                if (window.pageYOffset > 300) {
+                    backToTopBtn.classList.add('visible');
+                } else {
+                    backToTopBtn.classList.remove('visible');
+                }
+            });
+            
+            backToTopBtn.addEventListener('click', function() {
+                window.scrollTo({
+                    top: 0,
+                    behavior: 'smooth'
+                });
+            });
+        });
+    </script>
+</body>
+</html>

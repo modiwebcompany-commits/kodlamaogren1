@@ -1,0 +1,241 @@
+// Authentication işlemleri - TAM ÇALIŞAN
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('✅ Auth.js yüklendi');
+    
+    // Firebase'i kontrol et
+    if (typeof firebase === 'undefined') {
+        console.error('❌ Firebase yüklenmedi!');
+        return;
+    }
+    
+    // Giriş formu
+    const loginForm = document.getElementById('loginForm');
+    if (loginForm) {
+        console.log('✅ Login formu bulundu');
+        loginForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            handleLogin();
+        });
+    }
+    
+    // Kayıt formu
+    const registerForm = document.getElementById('registerForm');
+    if (registerForm) {
+        console.log('✅ Register formu bulundu');
+        registerForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            handleRegister();
+        });
+    }
+    
+    // Çıkış butonu
+    const logoutBtn = document.getElementById('logoutBtn');
+    if (logoutBtn) {
+        logoutBtn.addEventListener('click', handleLogout);
+    }
+    
+    // Kullanıcı durumunu dinle
+    firebase.auth().onAuthStateChanged(function(user) {
+        if (user) {
+            console.log('✅ Kullanıcı giriş yaptı:', user.email);
+            // Kullanıcı adını göster
+            if (document.getElementById('userName')) {
+                document.getElementById('userName').textContent = user.displayName || user.email;
+            }
+        } else {
+            console.log('❌ Kullanıcı giriş yapmadı');
+            // Dashboard sayfasındaysa login'e yönlendir
+            if (window.location.pathname.includes('user-dashboard.html')) {
+                window.location.href = 'login.html';
+            }
+        }
+    });
+});
+
+// Giriş işlemi
+async function handleLogin() {
+    try {
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+        
+        if (!email || !password) {
+            showMessage('Lütfen tüm alanları doldurun.', 'error');
+            return;
+        }
+        
+        console.log('Giriş deneniyor:', email);
+        
+        const userCredential = await firebase.auth().signInWithEmailAndPassword(email, password);
+        showMessage('✅ Giriş başarılı! Yönlendiriliyorsunuz...', 'success');
+        
+        setTimeout(() => {
+            window.location.href = 'user-dashboard.html';
+        }, 2000);
+        
+    } catch (error) {
+        console.error('Giriş hatası:', error);
+        let message = 'Giriş başarısız. ';
+        switch (error.code) {
+            case 'auth/user-not-found':
+                message += 'Bu e-posta ile kayıtlı kullanıcı bulunamadı.';
+                break;
+            case 'auth/wrong-password':
+                message += 'Yanlış şifre.';
+                break;
+            default:
+                message += error.message;
+        }
+        showMessage(message, 'error');
+    }
+}
+
+// Kayıt işlemi
+async function handleRegister() {
+    try {
+        // Form değerlerini al
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+        const confirmPassword = document.getElementById('confirmPassword').value;
+        const firstName = document.getElementById('firstName')?.value || '';
+        const lastName = document.getElementById('lastName')?.value || '';
+        
+        // Robot kontrolü
+        const notRobot = document.getElementById('notRobot');
+        if (notRobot && !notRobot.checked) {
+            showMessage('Lütfen robot olmadığınızı doğrulayın.', 'error');
+            return;
+        }
+        
+        // Validasyon
+        if (!email || !password || !confirmPassword) {
+            showMessage('Lütfen tüm alanları doldurun.', 'error');
+            return;
+        }
+        
+        if (password !== confirmPassword) {
+            showMessage('Şifreler eşleşmiyor.', 'error');
+            return;
+        }
+        
+        if (password.length < 6) {
+            showMessage('Şifre en az 6 karakter olmalıdır.', 'error');
+            return;
+        }
+        
+        console.log('Kayıt deneniyor:', email);
+        
+        // Firebase kayıt
+        const userCredential = await firebase.auth().createUserWithEmailAndPassword(email, password);
+        
+        // Kullanıcı profilini güncelle
+        await userCredential.user.updateProfile({
+            displayName: `${firstName} ${lastName}`.trim()
+        });
+        
+        // Firestore'a kullanıcı verilerini kaydet
+        await firebase.firestore().collection('users').doc(userCredential.user.uid).set({
+            firstName: firstName,
+            lastName: lastName,
+            email: email,
+            createdAt: new Date(),
+            role: 'student',
+            progress: {
+                completedCourses: [],
+                totalHours: 0,
+                level: 'beginner'
+            }
+        });
+        
+        // E-posta doğrulama gönder
+        await userCredential.user.sendEmailVerification();
+        
+        showMessage('✅ Kayıt başarılı! Giriş sayfasına yönlendiriliyorsunuz...', 'success');
+        
+        setTimeout(() => {
+            window.location.href = 'login.html';
+        }, 3000);
+        
+    } catch (error) {
+        console.error('Kayıt hatası:', error);
+        let message = 'Kayıt başarısız. ';
+        switch (error.code) {
+            case 'auth/email-already-in-use':
+                message += 'Bu e-posta adresi zaten kullanımda.';
+                break;
+            case 'auth/invalid-email':
+                message += 'Geçersiz e-posta adresi.';
+                break;
+            case 'auth/weak-password':
+                message += 'Şifre çok zayıf.';
+                break;
+            default:
+                message += error.message;
+        }
+        showMessage(message, 'error');
+    }
+}
+
+// Çıkış işlemi
+function handleLogout() {
+    firebase.auth().signOut().then(() => {
+        window.location.href = 'index.html';
+    }).catch(error => {
+        console.error('Çıkış hatası:', error);
+    });
+}
+
+// Mesaj göster
+function showMessage(text, type) {
+    let messageDiv = document.getElementById('message');
+    if (!messageDiv) {
+        messageDiv = document.createElement('div');
+        messageDiv.id = 'message';
+        messageDiv.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            z-index: 9999;
+            animation: slideIn 0.3s ease;
+        `;
+        document.body.appendChild(messageDiv);
+    }
+    
+    messageDiv.textContent = text;
+    messageDiv.className = '';
+    
+    if (type === 'success') {
+        messageDiv.style.backgroundColor = '#10b981';
+    } else if (type === 'error') {
+        messageDiv.style.backgroundColor = '#ef4444';
+    } else {
+        messageDiv.style.backgroundColor = '#3b82f6';
+    }
+    
+    // 5 saniye sonra kaldır
+    setTimeout(() => {
+        messageDiv.style.animation = 'slideOut 0.3s ease';
+        setTimeout(() => {
+            if (messageDiv.parentNode) {
+                messageDiv.parentNode.removeChild(messageDiv);
+            }
+        }, 300);
+    }, 5000);
+}
+
+// CSS animasyonları
+const style = document.createElement('style');
+style.textContent = `
+    @keyframes slideIn {
+        from { transform: translateX(100%); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
+    }
+    @keyframes slideOut {
+        from { transform: translateX(0); opacity: 1; }
+        to { transform: translateX(100%); opacity: 0; }
+    }
+`;
+document.head.appendChild(style);
